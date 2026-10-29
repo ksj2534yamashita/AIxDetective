@@ -9,8 +9,7 @@ from PySide6.QtCore import Qt
 
 
 class TitleScreen(QWidget):
-
-    def __init__(self, main_window):
+    def __init__(self, main_window, wallet_balance=None):
         super().__init__()
 
         self.main_window = main_window
@@ -42,6 +41,15 @@ class TitleScreen(QWidget):
         subtitle = QLabel("AIは嘘をつく。あなたは真実を見抜けるか。")
         subtitle.setAlignment(Qt.AlignCenter)
         subtitle.setStyleSheet("QLabel { font-size: 20px; color: #cbd5e1; }")
+
+        if wallet_balance is not None:
+            balance = QLabel(f"共通ウォレット  ·  ¥{wallet_balance:,}")
+            balance.setAlignment(Qt.AlignCenter)
+            balance.setStyleSheet(
+                "QLabel { color: #f0c978; font-size: 15px; font-weight: bold; "
+                "padding: 10px 18px; border: 1px solid #34445d; border-radius: 12px; }"
+            )
+            layout.addWidget(balance)
 
         start_button = QPushButton("ゲームスタート")
         howto_button = QPushButton("遊び方")

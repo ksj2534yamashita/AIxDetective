@@ -1,4 +1,5 @@
 import sys
+import os
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QStackedWidget
 
@@ -12,7 +13,7 @@ from ui.result import ResultScreen
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, wallet_balance=None):
         super().__init__()
 
         self.setWindowTitle("Ai推理ゲーム")
@@ -23,7 +24,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.stack)
 
         # 画面を作成
-        self.title_screen = TitleScreen(self)
+        self.title_screen = TitleScreen(self, wallet_balance)
         self.case_select_screen = CaseSelectScreen(self)
         self.case_detail_screen = CaseDetailScreen(self)
         self.investigation_screen = InvestigationScreen(self)
@@ -50,7 +51,16 @@ class MainWindow(QMainWindow):
 if __name__ == "__main__":
     app = QApplication(sys.argv)
 
-    window = MainWindow()
+    wallet_balance = None
+    if os.environ.get("GAMEHUB_USER"):
+        from account_store import get_active_wallet
+
+        wallet = get_active_wallet()
+        if wallet is None:
+            raise RuntimeError("ゲームハブの共通ウォレットを読み込めません。")
+        wallet_balance = wallet.balance
+
+    window = MainWindow(wallet_balance)
     window.show()
 
     sys.exit(app.exec())
