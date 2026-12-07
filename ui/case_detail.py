@@ -1,10 +1,15 @@
+from pathlib import Path
+import json
+
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
+    QGridLayout,
     QLabel,
     QPushButton,
     QFrame,
+    QScrollArea,
 )
 from PySide6.QtCore import Qt
 
@@ -15,75 +20,188 @@ class CaseDetailScreen(QWidget):
         super().__init__()
 
         self.main_window = main_window
+
+        with (Path(__file__).resolve().parent.parent / "cases.json").open(
+            "r", encoding="utf-8"
+        ) as case_file:
+            case = json.load(case_file)[0]
+
         self.setStyleSheet(
-            "QWidget { background-color: #0f172a; color: #e2e8f0; }"
-            "QLabel { color: #f8fafc; }"
+            "QWidget { background-color: #172033; color: #2f2a22; }"
+            "QLabel { color: #2f2a22; }"
             "QPushButton {"
-            "background-color: #1d4ed8;"
-            "color: #ffffff;"
-            "border: none;"
-            "border-radius: 10px;"
-            "font-size: 16px;"
-            "font-weight: bold;"
-            "padding: 12px 16px;"
+            "background-color: #f2ead7;"
+            "color: #2f2a22;"
+            "border: 1px solid #9b927e;"
+            "border-radius: 4px;"
+            "font-size: 17px;"
+            "padding: 10px 18px;"
             "}"
-            "QPushButton:hover { background-color: #2563eb; }"
-            "QPushButton:pressed { background-color: #1e40af; }"
-            "QFrame { background-color: #111827; border: 1px solid #334155; border-radius: 14px; }"
+            "QPushButton:hover { background-color: #fffaf0; }"
+            "QPushButton:pressed { background-color: #ddd2b8; }"
         )
 
         layout = QVBoxLayout()
-        layout.setAlignment(Qt.AlignTop)
-        layout.setSpacing(18)
-        layout.setContentsMargins(50, 30, 50, 30)
+        layout.setContentsMargins(50, 24, 50, 24)
+        layout.setSpacing(16)
 
-        title = QLabel("事件概要")
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background-color: #172033; }")
+
+        paper = QFrame()
+        paper.setStyleSheet(
+            "QFrame {"
+            "background-color: #f7f0dc;"
+            "border: 1px solid #d2c6a8;"
+            "border-radius: 2px;"
+            "}"
+        )
+        paper_layout = QVBoxLayout(paper)
+        paper_layout.setContentsMargins(52, 36, 52, 34)
+        paper_layout.setSpacing(16)
+
+        title = QLabel("事件概要報告書")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("QLabel { font-size: 32px; font-weight: bold; }")
+        title.setStyleSheet(
+            "QLabel { font-size: 32px; font-weight: bold; "
+            "border-bottom: 2px solid #575044; padding-bottom: 12px; }"
+        )
 
-        case_card = QFrame()
-        case_layout = QVBoxLayout()
-        case_layout.setContentsMargins(24, 18, 24, 18)
-        case_layout.setSpacing(10)
+        case_name = QLabel("CASE 001：消えたUSB")
+        case_name.setStyleSheet(
+            "QLabel { font-size: 25px; font-weight: bold; "
+            "border-bottom: 1px solid #b3aa91; padding-bottom: 8px; }"
+        )
 
-        case_name = QLabel("CASE 001: 消えたUSB")
-        case_name.setStyleSheet("QLabel { font-size: 28px; font-weight: bold; color: #93c5fd; }")
+        def section_title(text):
+            label = QLabel(text)
+            label.setStyleSheet(
+                "QLabel { font-size: 18px; font-weight: bold; "
+                "border-bottom: 1px solid #9e967f; padding-bottom: 5px; }"
+            )
+            return label
 
-        details = [
-            "発生日時: 2026年3月12日 21:30",
-            "発生場所: 研究室 B",
-            "被害者: 田村 研究員",
-            "被害内容: 重要なUSBメモリが失われた",
-            "状況: 研究室内のドアは施錠されており、出入口には警備カメラが設置されていた",
-        ]
-
-        for text in details:
+        def body_box(text):
             label = QLabel(text)
             label.setWordWrap(True)
-            label.setStyleSheet("QLabel { font-size: 16px; color: #e2e8f0; }")
-            case_layout.addWidget(label)
+            label.setStyleSheet(
+                "QLabel { font-size: 17px; line-height: 150%; "
+                "background-color: #fbf7ea; border: 1px solid #d5ccb2; "
+                "padding: 12px 14px; }"
+            )
+            return label
 
-        case_card.setLayout(case_layout)
+        def fact_card(label_text, value_text):
+            card = QFrame()
+            card.setStyleSheet(
+                "QFrame { background-color: #fbf7ea; "
+                "border: 1px solid #bbb092; }"
+            )
+            card_layout = QVBoxLayout(card)
+            card_layout.setContentsMargins(12, 9, 12, 9)
+            card_layout.setSpacing(4)
 
+            label = QLabel(label_text)
+            label.setStyleSheet(
+                "QLabel { font-size: 14px; font-weight: bold; "
+                "color: #786d55; border: none; }"
+            )
+            value = QLabel(value_text)
+            value.setWordWrap(True)
+            value.setStyleSheet(
+                "QLabel { font-size: 16px; font-weight: bold; "
+                "border: none; }"
+            )
+            card_layout.addWidget(label)
+            card_layout.addWidget(value)
+            return card
+
+        paper_layout.addWidget(title)
+        paper_layout.addWidget(case_name)
+
+        paper_layout.addWidget(section_title("事件の概要"))
+        paper_layout.addWidget(body_box(case["summary"]))
+
+        paper_layout.addWidget(section_title("基本情報"))
+        facts = QGridLayout()
+        facts.setContentsMargins(0, 0, 0, 0)
+        facts.setSpacing(8)
+
+        date_text = case["occurrence_time"].replace("-", "年", 1).replace("-", "月", 1)
+        date_text = date_text.replace(" ", "日 ", 1)
+        fact_values = [
+            ("発生日時", date_text),
+            ("発生場所", case["location"]),
+            ("紛失品", case["victim"]),
+            ("捜査の目的", case["goal"]),
+        ]
+        for index, (label_text, value_text) in enumerate(fact_values):
+            facts.addWidget(fact_card(label_text, value_text), index // 2, index % 2)
+        paper_layout.addLayout(facts)
+
+        paper_layout.addWidget(section_title("確認できる証拠"))
+        evidence_box = QFrame()
+        evidence_box.setStyleSheet(
+            "QFrame { background-color: #fbf7ea; border: 1px solid #bbb092; }"
+        )
+        evidence_layout = QVBoxLayout(evidence_box)
+        evidence_layout.setContentsMargins(14, 10, 14, 10)
+        evidence_layout.setSpacing(4)
+
+        for index, evidence in enumerate(case["evidence"], 1):
+            evidence_label = QLabel(f"{index}.  {evidence}")
+            evidence_label.setWordWrap(True)
+            evidence_label.setStyleSheet(
+                "QLabel { font-size: 16px; padding: 5px 8px; "
+                "border-bottom: 1px solid #ddd4bc; }"
+            )
+            evidence_layout.addWidget(evidence_label)
+        paper_layout.addWidget(evidence_box)
+
+        paper_layout.addWidget(section_title("関係者・容疑者"))
         suspects = QFrame()
-        suspects_layout = QHBoxLayout()
-        suspects_layout.setContentsMargins(20, 18, 20, 18)
+        suspects_layout = QHBoxLayout(suspects)
+        suspects_layout.setContentsMargins(0, 0, 0, 0)
+        suspects_layout.setSpacing(12)
+        suspects.setStyleSheet("QFrame { background: transparent; border: none; }")
 
-        for name, status in [("佐藤", "冷静な同僚"), ("田中", "研究室の友人"), ("山本", "警戒心が強い人物")]:
+        for suspect in case["suspects"]:
             person = QFrame()
-            person_layout = QVBoxLayout()
-            person_layout.setContentsMargins(12, 10, 12, 10)
-            person_name = QLabel(name)
-            person_name.setStyleSheet("QLabel { font-size: 20px; font-weight: bold; }")
-            person_status = QLabel(status)
-            person_status.setWordWrap(True)
-            person_status.setStyleSheet("QLabel { font-size: 14px; color: #cbd5e1; }")
+            person_layout = QVBoxLayout(person)
+            person_layout.setContentsMargins(14, 12, 14, 12)
+            person_layout.setSpacing(7)
+            person.setStyleSheet(
+                "QFrame { background-color: #fbf7ea; "
+                "border: 1px solid #a79e84; border-radius: 2px; }"
+            )
+
+            person_name = QLabel(suspect["name"])
+            person_name.setAlignment(Qt.AlignCenter)
+            person_name.setStyleSheet(
+                "QLabel { font-size: 21px; font-weight: bold; "
+                "border-bottom: 1px solid #c9c0a5; padding-bottom: 6px; }"
+            )
             person_layout.addWidget(person_name)
-            person_layout.addWidget(person_status)
-            person.setLayout(person_layout)
+
+            for label_text, value_text in [
+                ("職業", suspect["role"]),
+                ("性格", suspect["personality"]),
+                ("関係", suspect["relationship"]),
+                ("アリバイ", suspect["alibi"]),
+            ]:
+                item = QLabel(f"<b>{label_text}</b><br>{value_text}")
+                item.setWordWrap(True)
+                item.setStyleSheet(
+                    "QLabel { font-size: 14px; line-height: 140%; "
+                    "border: none; padding: 2px 0; }"
+                )
+                person_layout.addWidget(item)
+
             suspects_layout.addWidget(person)
 
-        suspects.setLayout(suspects_layout)
+        paper_layout.addWidget(suspects)
 
         buttons = QHBoxLayout()
         buttons.setSpacing(20)
@@ -104,11 +222,15 @@ class CaseDetailScreen(QWidget):
 
         buttons.addWidget(back_button)
         buttons.addWidget(start_button)
+        paper_layout.addLayout(buttons)
 
-        layout.addWidget(title)
-        layout.addWidget(case_card)
-        layout.addWidget(QLabel("容疑者一覧"))
-        layout.addWidget(suspects)
-        layout.addLayout(buttons)
+        scroll_layout = QVBoxLayout()
+        scroll_layout.setContentsMargins(0, 0, 0, 0)
+        scroll_layout.addWidget(paper)
+
+        scroll_container = QWidget()
+        scroll_container.setLayout(scroll_layout)
+        scroll.setWidget(scroll_container)
+        layout.addWidget(scroll)
 
         self.setLayout(layout)

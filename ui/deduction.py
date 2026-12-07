@@ -24,13 +24,13 @@ class DeductionScreen(QWidget):
             "color: #ffffff;"
             "border: none;"
             "border-radius: 10px;"
-            "font-size: 16px;"
+            "font-size: 18px;"
             "font-weight: bold;"
             "padding: 12px 16px;"
             "}"
             "QPushButton:hover { background-color: #2563eb; }"
             "QPushButton:pressed { background-color: #1e40af; }"
-            "QComboBox, QTextEdit { background-color: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px; }"
+            "QComboBox, QTextEdit { background-color: #111827; color: #f8fafc; border: 1px solid #334155; border-radius: 10px; padding: 10px; font-size: 17px; }"
         )
 
         layout = QVBoxLayout()
@@ -39,7 +39,7 @@ class DeductionScreen(QWidget):
 
         title = QLabel("最終推理")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("QLabel { font-size: 30px; font-weight: bold; }")
+        title.setStyleSheet("QLabel { font-size: 34px; font-weight: bold; }")
 
         suspect_select = QComboBox()
         suspect_select.addItems(["佐藤", "田中", "山本"])
@@ -60,9 +60,7 @@ class DeductionScreen(QWidget):
 
         submit_button = QPushButton("結論を確定")
         submit_button.clicked.connect(
-            lambda: self.main_window.show_screen(
-                self.main_window.result_screen
-            )
+            lambda: self.submit_deduction(suspect_select.currentText(), reason.toPlainText())
         )
 
         buttons.addWidget(back_button)
@@ -76,3 +74,7 @@ class DeductionScreen(QWidget):
         layout.addLayout(buttons)
 
         self.setLayout(layout)
+
+    def submit_deduction(self, suspect, reason):
+        self.main_window.result_screen.set_report(suspect, reason)
+        self.main_window.show_screen(self.main_window.result_screen)

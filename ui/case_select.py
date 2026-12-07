@@ -23,7 +23,7 @@ class CaseSelectScreen(QWidget):
             "color: #ffffff;"
             "border: none;"
             "border-radius: 10px;"
-            "font-size: 16px;"
+            "font-size: 18px;"
             "font-weight: bold;"
             "padding: 12px 16px;"
             "}"
@@ -39,7 +39,7 @@ class CaseSelectScreen(QWidget):
 
         title = QLabel("SELECT CASE")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("QLabel { font-size: 32px; font-weight: bold; }")
+        title.setStyleSheet("QLabel { font-size: 36px; font-weight: bold; }")
 
         case1 = QFrame()
         case1_layout = QVBoxLayout()
@@ -47,11 +47,11 @@ class CaseSelectScreen(QWidget):
         case1_layout.setSpacing(10)
 
         case1_title = QLabel("CASE 001")
-        case1_title.setStyleSheet("QLabel { font-size: 16px; color: #93c5fd; }")
+        case1_title.setStyleSheet("QLabel { font-size: 18px; color: #93c5fd; }")
         case1_name = QLabel("消えたUSB")
-        case1_name.setStyleSheet("QLabel { font-size: 24px; font-weight: bold; }")
+        case1_name.setStyleSheet("QLabel { font-size: 28px; font-weight: bold; }")
         case1_description = QLabel("研究室から重要なUSBが消えた。")
-        case1_description.setStyleSheet("QLabel { font-size: 16px; color: #cbd5e1; }")
+        case1_description.setStyleSheet("QLabel { font-size: 18px; color: #cbd5e1; }")
 
         investigate_button = QPushButton("この事件を調査")
         investigate_button.setMinimumHeight(52)

@@ -21,7 +21,7 @@ class TitleScreen(QWidget):
             "color: #ffffff;"
             "border: none;"
             "border-radius: 12px;"
-            "font-size: 18px;"
+            "font-size: 20px;"
             "font-weight: bold;"
             "padding: 14px 20px;"
             "}"
@@ -36,11 +36,11 @@ class TitleScreen(QWidget):
 
         title = QLabel("AI推理ゲーム")
         title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet("QLabel { font-size: 40px; font-weight: bold; }")
+        title.setStyleSheet("QLabel { font-size: 44px; font-weight: bold; }")
 
         subtitle = QLabel("AIは嘘をつく。あなたは真実を見抜けるか。")
         subtitle.setAlignment(Qt.AlignCenter)
-        subtitle.setStyleSheet("QLabel { font-size: 20px; color: #cbd5e1; }")
+        subtitle.setStyleSheet("QLabel { font-size: 22px; color: #cbd5e1; }")
 
         if wallet_balance is not None:
             balance = QLabel(f"共通ウォレット  ·  ¥{wallet_balance:,}")
